@@ -1,0 +1,17 @@
+package com.autocare360.enums;
+
+public enum ServiceRequestStatus {
+    CREATED,
+    INSPECTION_IN_PROGRESS,
+    ESTIMATE_PENDING,
+    AWAITING_CUSTOMER_APPROVAL,
+    APPROVED,
+    ASSIGNED,
+    IN_PROGRESS,
+    WAITING_FOR_PARTS,
+    SERVICE_COMPLETED,
+    QUALITY_CHECK,
+    READY_FOR_DELIVERY,
+    DELIVERED,
+    CANCELLED
+}

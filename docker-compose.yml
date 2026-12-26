@@ -1,0 +1,73 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: autocare360-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-autocare360}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-AutoCareRoot@2026}
+      MYSQL_USER: ${MYSQL_USER:-autocare_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-AutoCareDb@2026}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-AutoCareRoot@2026}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 25s
+    networks:
+      - autocare-net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: autocare360-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      DB_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-autocare360}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata
+      DB_USERNAME: ${MYSQL_USER:-autocare_user}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-AutoCareDb@2026}
+      JWT_SECRET: ${JWT_SECRET:-QXV0b0NhcmUzNjBEZXZPbmx5U2VjcmV0S2V5U2hvdWxkQmVSZXBsYWNlZEluUHJvZDEyMzQ1Njc4OTA=}
+      CORS_ALLOWED_ORIGINS: http://localhost:3000,http://localhost:5173
+      AUTOCARE_SEED_ENABLED: ${AUTOCARE_SEED_ENABLED:-true}
+      AUTOCARE_DEMO_PASSWORD: ${AUTOCARE_DEMO_PASSWORD:-AutoCare@2026}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 50s
+    networks:
+      - autocare-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: autocare360-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "3000:80"
+    networks:
+      - autocare-net
+
+volumes:
+  mysql_data:
+
+networks:
+  autocare-net:
+    driver: bridge

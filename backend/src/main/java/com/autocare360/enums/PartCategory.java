@@ -1,0 +1,14 @@
+package com.autocare360.enums;
+
+public enum PartCategory {
+    ENGINE_PARTS,
+    BRAKE_COMPONENTS,
+    FILTERS,
+    LUBRICANTS,
+    BATTERIES,
+    ELECTRICAL_COMPONENTS,
+    TIRES,
+    TRANSMISSION_PARTS,
+    AC_COMPONENTS,
+    ACCESSORIES
+}

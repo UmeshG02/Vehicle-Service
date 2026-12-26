@@ -1,0 +1,21 @@
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    show-sql: false
+
+autocare:
+  seed:
+    enabled: false
+  jwt:
+    secret: ${JWT_SECRET}
+    cookie-secure: ${COOKIE_SECURE:true}
+    cookie-same-site: ${COOKIE_SAME_SITE:Lax}
+
+logging:
+  level:
+    com.autocare360: INFO
+    org.springframework.security: WARN

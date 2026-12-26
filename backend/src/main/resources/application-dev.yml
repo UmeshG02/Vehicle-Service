@@ -1,0 +1,20 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/autocare360?useSSL=false&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true&serverTimezone=Asia/Kolkata}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    show-sql: false
+
+autocare:
+  seed:
+    enabled: ${AUTOCARE_SEED_ENABLED:true}
+    demo-password: ${AUTOCARE_DEMO_PASSWORD:AutoCare@2026}
+  jwt:
+    cookie-secure: ${COOKIE_SECURE:false}
+
+logging:
+  level:
+    com.autocare360: INFO
+    org.springframework.security: WARN

@@ -1,0 +1,39 @@
+# Dependencies & Build Outputs
+node_modules/
+frontend/dist/
+frontend/coverage/
+frontend/playwright-report/
+frontend/test-results/
+backend/target/
+*.class
+*.jar
+*.war
+*.ear
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+application-local.yml
+
+# Logs & Temp
+*.log
+logs/
+tmp/
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+
+# Docker local volumes
+mysql_data/
