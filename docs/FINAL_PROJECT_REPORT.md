@@ -19,8 +19,10 @@
 13. **Feedback, Notifications, Analytics & Audit Logs** (Recharts dashboards, CSV export, immutable security trail)
 
 ## 3. Verification Summary
-- Backend `mvn test`: **3/3 passed** (includes full 21-step MockMvc lifecycle + RBAC + security test).
-- Frontend `typecheck`, `lint`, `vitest`, `vite build`: **all passed with 0 errors**.
+- Backend `mvn package`: **7/7 tests passed** (0 failures, 0 errors, 0 skipped); executable JAR built at `backend/target/autocare360-backend-1.0.0.jar`.
+- Frontend `typecheck`, `lint`, `vitest` (**4/4 passed**), `vite build`: **all passed with 0 errors**.
+- Live Runtime Verification: **13/13 live API steps passed**, 23/23 Vite-proxied role endpoints returned `success=true`, and live STOMP WebSocket connected cleanly (`CONNECT(1)-CONNECTED(1)`).
+- Docker Compose YAML: `docker compose config --quiet` validated with exit code `0`.
 - Documentation: 20 files in `docs/` including SRS, architecture, ER diagram, workflow sequences, 32 viva Q&As, demo walkthrough, and weekly review.
 - DevOps: Multi-stage Dockerfiles, Nginx proxy, `docker-compose.yml`, GitHub Actions CI, and Postman collection.
 

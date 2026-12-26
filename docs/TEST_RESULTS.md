@@ -2,26 +2,30 @@
 
 Execution Date: 2026-12-26
 
-## Backend (Maven / JUnit 5 / MockMvc)
-Command: `mvn.cmd -f backend/pom.xml -B test`
-- **Compilation**: 126 main source files + 2 test files compiled on Java 21 — **BUILD SUCCESS**
-- **Tests run**: **3**, Failures: **0**, Errors: **0**, Skipped: **0**
-  - `ServiceStatusTransitionValidatorTest`: 2/2 passed (valid workflow transitions + rejection of invalid transitions & delivered modifications)
-  - `AutoCare360IntegrationTest`: 1/1 passed — full 21-step end-to-end MockMvc scenario covering registration, login, 401/403 RBAC, registration normalization, duplicate vehicle 409, cross-customer 403 ownership check, past-date rejection, booking, advisor confirm/check-in, SR & job card QR code generation, invalid status jump rejection, estimate calculation & approval, mechanic assignment, work start, idempotent spare part deduction, insufficient inventory 409, mandatory task guard, invoice generation & duplicate 409, OpenPDF A4 PDF download, partial payment delivery block, full settlement & delivery with auto reminder, single feedback enforcement, and real admin analytics revenue (`3658.00`).
+## Backend (Maven / JUnit 5 / Mockito / MockMvc)
+Command: `mvn.cmd -f backend/pom.xml -B package`
+- **Build Artifact**: `backend/target/autocare360-backend-1.0.0.jar` — **BUILD SUCCESS**
+- **Tests run**: **7**, Failures: **0**, Errors: **0**, Skipped: **0**
+  - `AutoCare360IntegrationTest`: 1/1 passed (21-step MockMvc lifecycle: auth, RBAC 401/403, registration normalization, duplicate vehicle 409, cross-customer 403 ownership check, past-date rejection, booking, advisor confirm/check-in, SR & job card QR, invalid status jump, estimate & approval, mechanic assignment, idempotent inventory deduction, insufficient stock 409, mandatory task guard, invoice calculation & duplicate 409, OpenPDF A4 PDF bytes, partial payment delivery block, settlement + delivery + auto reminder, single feedback 409, real admin revenue `3658.00`)
+  - `SecurityAndBillingUnitTests`: 4/4 passed (`MoneyUtil` BigDecimal & reg normalization, `LoginRateLimiter` brute-force blocking & reset, `JwtService` signing/tamper rejection/refresh hashing, `WebSocketAuthInterceptor` unauthenticated `CONNECT` & unauthorized cross-customer/staff `SUBSCRIBE` rejection)
+  - `ServiceStatusTransitionValidatorTest`: 2/2 passed (valid transitions & delivered/cancelled immutability)
 
 ## Frontend (TypeScript / ESLint / Vitest / Vite)
 Commands executed in `frontend/`:
 - `npm run typecheck`: **PASS** (0 errors)
-- `npm run lint`: **PASS** (0 errors; 3 remaining `react-refresh` advisory warnings)
-- `npm run test` (Vitest): **PASS** — 1/1 test file, 1/1 test passed (`src/test/App.test.tsx`)
-- `npm run build` (`tsc -b && vite build`): **PASS** — 2222 modules transformed, built in 8.73s (`dist/assets/index-CpbtoU_Q.js`, `dist/assets/index-xOsgv41G.css`)
+- `npm run lint`: **PASS** (0 errors; 3 advisory `react-refresh` warnings)
+- `npm run test` (Vitest): **PASS — 2/2 files, 4/4 tests passed** (`App.test.tsx`, `components.test.tsx`)
+- `npm run build` (`tsc -b && vite build`): **PASS** — 2222 modules transformed (`dist/assets/index-6OLFw5Aq.js`, `dist/assets/index-DOBAtopL.css`)
 
-## Live Runtime End-to-End Verification (2026-12-26)
-Verified against live backend (`http://localhost:8080`, `local` H2 file-backed profile) and live Vite proxy (`http://localhost:5173`):
-- **13-step full API lifecycle**: **PASS** (health `UP`, all 4 role logins, wrong-role rejection, refresh-token rotation + CSRF double-submit, fresh customer registration, normalized vehicle registration, booking, confirm + check-in + SR creation, revised higher estimate re-approval check, recommended mechanic assignment, idempotent inventory deduction `35 -> 34`, invoice `2230.20` + A4 PDF `2562` bytes, partial + full payment, delivery + auto reminder, service history, feedback, admin revenue `13496.42`, and CSV export `457` bytes).
-- **Proxied endpoint sweep**: All 23 Admin, Customer, and Mechanic REST endpoints via `http://localhost:5173/api/v1/*` returned `success=true`; SockJS/WebSocket `/ws/info` returned HTTP `200` (`websocket: true`), and a live STOMP session connected successfully (`CONNECT(1)-CONNECTED(1)`).
-- **Live Browser Automation**: Could not start Chrome DevTools session because Chrome remote debugging (`DevToolsActivePort`) is not enabled on this host.
+## Live Runtime Verification
+- Backend `http://localhost:8080/actuator/health`: `{"status":"UP"}`
+- Frontend `http://localhost:5173`: HTTP `200`
+- 13-step live API lifecycle against running server: **PASS** (auth, refresh rotation + CSRF, booking, estimate revision re-approval, mechanic recommendation, idempotent inventory deduction, OpenPDF A4 PDF, partial/full payment, delivery + auto reminder, history, feedback, admin revenue `13496.42`, CSV export)
+- Vite proxy `/api/v1/*` sweep (23 Admin/Customer/Mechanic endpoints): **PASS** (`success=true`)
+- SockJS/STOMP `/ws/info`: HTTP `200` (`websocket: true`); live STOMP session `CONNECT(1)-CONNECTED(1)`
 
-## Infrastructure & External Verification
-- **Local MySQL 8**: Port `3306` reachable (`True`). Note: Hibernate `ddl-auto=validate` against live MySQL + Flyway `V1__init_schema.sql` requires local DB credentials (`DB_USERNAME`/`DB_PASSWORD`) and was not run destructively against existing local MySQL databases.
-- **Docker Compose**: `docker-compose.yml`, `backend/Dockerfile`, `frontend/Dockerfile`, and `frontend/nginx.conf` are complete. Live container build/start could not be run because Docker Desktop daemon (`dockerDesktopLinuxEngine`) was not running during verification.
+## Infrastructure Verification Notes
+- **Docker Compose YAML**: `docker compose config --quiet` passed (exit code `0`).
+- **Docker Desktop Daemon**: Not running during verification, so live container build/start (`docker compose up --build`) was not executed.
+- **Local MySQL 8**: Port `3306` reachable; live preview used the persistent local H2 file-based profile (`local`) because default `root` credentials returned `ERROR 1045`. Set `DB_USERNAME`/`DB_PASSWORD` with the default `dev` profile for real MySQL 8 + Flyway.
+- **Browser Automation**: Chrome remote debugging (`DevToolsActivePort`) was not enabled on this host; please perform a quick manual UI walkthrough at `http://localhost:5173`.

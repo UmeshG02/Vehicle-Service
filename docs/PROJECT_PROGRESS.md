@@ -13,12 +13,12 @@ Last Updated: 2026-12-26
 | Job Cards (QR) & Estimates | Done | Done | Done | Verified (MockMvc) | Completed |
 | Mechanic Assignment & Dashboard | Done | Done | Done | Verified (MockMvc) | Completed |
 | Spare Parts Inventory | Done | Done | Done | Verified (MockMvc) | Completed |
-| Real-Time WebSocket Tracking | Done | Done | Done | Auth interceptor built | Implemented |
-| Billing, Payments & PDF Invoices | Done | Done | Done | Verified (MockMvc + PDF) | Completed |
-| Digital Service History | Done | Done | Done | Verified (MockMvc) | Completed |
-| Maintenance Reminders (Scheduler) | Done | Done | Done | Auto-gen verified | Completed |
-| Customer Feedback | Done | Done | Done | Verified (MockMvc) | Completed |
-| Notification System | Done | Done | Done | Wired + live WS | Implemented |
-| Admin Reports, Analytics & Audit Logs | Done | Done | Done | Revenue KPI verified | Completed |
-| Docker & CI/CD | - | - | - | Config complete | Pending live daemon |
+| Real-Time WebSocket Tracking | Done | Done | Done | Verified (Unit + Live STOMP) | Completed |
+| Billing, Payments & PDF Invoices | Done | Done | Done | Verified (MockMvc + PDF + Live) | Completed |
+| Digital Service History | Done | Done | Done | Verified (MockMvc + Live) | Completed |
+| Maintenance Reminders (Scheduler) | Done | Done | Done | Auto-gen verified (MockMvc + Live) | Completed |
+| Customer Feedback | Done | Done | Done | Verified (MockMvc + Live) | Completed |
+| Notification System | Done | Done | Done | Verified (Live API + STOMP) | Completed |
+| Admin Reports, Analytics & Audit Logs | Done | Done | Done | Verified (Revenue + CSV Live) | Completed |
+| Docker & CI/CD | - | - | - | Compose YAML valid | Pending live daemon |
 | Academic Documentation & Postman | - | - | - | Complete (20 docs) | Completed |
