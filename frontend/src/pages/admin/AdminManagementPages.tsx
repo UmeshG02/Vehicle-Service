@@ -271,11 +271,17 @@ export function AdminUsersPage({ roleFilter }: { roleFilter?: Role }) {
     <div>
       <PageHeader
         title={roleFilter ? `${humanizeEnum(roleFilter)} Management` : 'Staff & User Accounts'}
-        description="Provision service advisors or mechanics and control account activation."
+        description={
+          roleFilter === 'CUSTOMER'
+            ? 'View registered vehicle owners and manage account activation.'
+            : 'Provision service advisors or mechanics and control account activation.'
+        }
         actions={
-          <button type="button" className="btn-primary" onClick={() => setAddOpen(true)}>
-            <Plus className="h-4 w-4" /> Provision Staff
-          </button>
+          roleFilter === 'CUSTOMER' ? undefined : (
+            <button type="button" className="btn-primary" onClick={() => setAddOpen(true)}>
+              <Plus className="h-4 w-4" /> Provision Staff
+            </button>
+          )
         }
       />
 

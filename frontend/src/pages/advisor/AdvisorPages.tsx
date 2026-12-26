@@ -123,6 +123,22 @@ export function AdvisorAppointmentsPage() {
     onError: (err) => toast.error(getApiError(err)),
   });
 
+  const openSrMut = useMutation({
+    mutationFn: (a: Appointment) =>
+      api.post('/service-requests', {
+        appointmentId: a.id,
+        currentMileage: a.checkInMileage ?? undefined,
+        priority: 'NORMAL',
+        customerComplaints: a.issueDescription,
+      }),
+    onSuccess: () => {
+      toast.success('Service Request created!');
+      qc.invalidateQueries({ queryKey: ['advisor-appointments'] });
+      qc.invalidateQueries({ queryKey: ['service-requests'] });
+    },
+    onError: (err) => toast.error(getApiError(err)),
+  });
+
   return (
     <div>
       <PageHeader title="Appointment Management & Check-In" description="Confirm, reject, and check in vehicles to launch service requests." />
@@ -195,6 +211,16 @@ export function AdvisorAppointmentsPage() {
                         }}
                       >
                         Check In & Open SR
+                      </button>
+                    )}
+                    {a.status === 'CHECKED_IN' && !a.serviceRequestId && (
+                      <button
+                        type="button"
+                        className="btn-primary py-1 px-2.5 text-xs"
+                        disabled={openSrMut.isPending}
+                        onClick={() => openSrMut.mutate(a)}
+                      >
+                        Open Service Request
                       </button>
                     )}
                   </td>
@@ -514,23 +540,34 @@ export function AdvisorServiceRequestsPage() {
                 <option value="ADDITIONAL">Other</option>
               </select>
               <input
-                className="input sm:col-span-5"
+                className="input sm:col-span-4"
                 placeholder="Description"
                 value={it.description}
                 onChange={(e) => setEstItems((arr) => arr.map((x, i) => (i === idx ? { ...x, description: e.target.value } : x)))}
               />
               <input
                 type="number"
+                min={1}
                 className="input sm:col-span-2"
                 value={it.quantity}
                 onChange={(e) => setEstItems((arr) => arr.map((x, i) => (i === idx ? { ...x, quantity: Number(e.target.value) } : x)))}
               />
               <input
                 type="number"
+                min={0}
                 className="input sm:col-span-3"
                 value={it.unitPrice}
                 onChange={(e) => setEstItems((arr) => arr.map((x, i) => (i === idx ? { ...x, unitPrice: Number(e.target.value) } : x)))}
               />
+              <button
+                type="button"
+                disabled={estItems.length <= 1}
+                onClick={() => setEstItems((arr) => arr.filter((_, i) => i !== idx))}
+                className="sm:col-span-1 text-xs font-semibold text-red-600 hover:underline disabled:opacity-30"
+                title="Remove row"
+              >
+                Remove
+              </button>
             </div>
           ))}
           <button
@@ -540,6 +577,19 @@ export function AdvisorServiceRequestsPage() {
           >
             <Plus className="h-3.5 w-3.5" /> Add Line Item
           </button>
+          {(() => {
+            const sub = estItems.reduce((sum, x) => sum + (Number(x.quantity) || 0) * (Number(x.unitPrice) || 0), 0);
+            const tax = estItems.reduce((sum, x) => sum + (Number(x.quantity) || 0) * (Number(x.unitPrice) || 0) * ((Number(x.taxRate) || 18) / 100), 0);
+            const total = Math.max(0, sub - (Number(estDiscount) || 0) + tax);
+            return (
+              <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs flex flex-wrap justify-between gap-2">
+                <span>Subtotal: <strong>{formatCurrency(sub)}</strong></span>
+                <span>Est. Tax: <strong>{formatCurrency(tax)}</strong></span>
+                <span>Discount: <strong>-{formatCurrency(estDiscount)}</strong></span>
+                <span className="text-[#2563EB] font-bold">Est. Grand Total: {formatCurrency(total)}</span>
+              </div>
+            );
+          })()}
           <div className="grid gap-3 sm:grid-cols-2 pt-2">
             <div>
               <label className="label">Discount (INR)</label>

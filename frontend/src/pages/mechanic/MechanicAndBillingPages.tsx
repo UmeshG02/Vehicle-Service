@@ -4,7 +4,7 @@ import { CheckCircle2, Circle, Download, IndianRupee, Package, Play, Pause, Send
 import { toast } from 'sonner';
 import { api, getApiError } from '../../api/client';
 import { EmptyState, Modal, PageHeader, SkeletonRows, StatCard, StatusBadge } from '../../components/ui';
-import type { ApiResponse, Invoice, PageResponse, PaymentMethod, ServiceRequest, SparePart } from '../../types';
+import type { ApiResponse, Invoice, PageResponse, PartsUsage, PaymentMethod, ServiceRequest, SparePart } from '../../types';
 import { formatCurrency, formatDate } from '../../utils/format';
 
 export function StaffBillingPage() {
@@ -169,6 +169,15 @@ export function MechanicWorkspacePage({ mode = 'assigned' }: { mode?: 'overview'
     enabled: !!partTarget,
   });
 
+  const { data: usedParts } = useQuery({
+    queryKey: ['used-parts', partTarget?.id],
+    queryFn: async () => {
+      const res = await api.get<ApiResponse<PartsUsage[]>>(`/service-requests/${partTarget!.id}/parts`);
+      return res.data.data;
+    },
+    enabled: !!partTarget,
+  });
+
   const statusMut = useMutation({
     mutationFn: ({ id, status, remarks }: { id: number; status: string; remarks: string }) =>
       api.patch(`/service-requests/${id}/status`, { status, remarks }),
@@ -196,7 +205,24 @@ export function MechanicWorkspacePage({ mode = 'assigned' }: { mode?: 'overview'
       }),
     onSuccess: () => {
       toast.success('Spare part issued & deducted from inventory');
-      setPartTarget(null);
+      qc.invalidateQueries({ queryKey: ['used-parts', partTarget?.id] });
+      qc.invalidateQueries({ queryKey: ['parts-for-mechanic'] });
+      qc.invalidateQueries({ queryKey: ['mechanic-jobs'] });
+    },
+    onError: (err) => toast.error(getApiError(err)),
+  });
+
+  const returnPartMut = useMutation({
+    mutationFn: ({ usageId, quantity }: { usageId: number; quantity: number }) =>
+      api.post(`/service-requests/${partTarget!.id}/parts/return`, {
+        partsUsageId: usageId,
+        quantity,
+        remarks: 'Unused part returned by mechanic',
+      }),
+    onSuccess: () => {
+      toast.success('Unused spare part returned to stock');
+      qc.invalidateQueries({ queryKey: ['used-parts', partTarget?.id] });
+      qc.invalidateQueries({ queryKey: ['parts-for-mechanic'] });
       qc.invalidateQueries({ queryKey: ['mechanic-jobs'] });
     },
     onError: (err) => toast.error(getApiError(err)),
@@ -317,27 +343,63 @@ export function MechanicWorkspacePage({ mode = 'assigned' }: { mode?: 'overview'
         </div>
       )}
 
-      <Modal open={!!partTarget} onClose={() => setPartTarget(null)} title={`Issue Spare Part — ${partTarget?.requestNumber ?? ''}`}>
-        <div className="space-y-3">
-          <div>
-            <label className="label">Spare Part</label>
-            <select className="input" value={selectedPartId || parts?.[0]?.id || ''} onChange={(e) => setSelectedPartId(e.target.value)}>
-              {parts?.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.sku} — {p.name} (Avail: {p.unreservedQuantity}, {formatCurrency(p.sellingPrice)})
-                </option>
-              ))}
-            </select>
+      <Modal open={!!partTarget} onClose={() => setPartTarget(null)} title={`Spare Parts — ${partTarget?.requestNumber ?? ''}`} size="lg">
+        <div className="space-y-4">
+          <div className="space-y-3">
+            <div>
+              <label className="label">Issue New Spare Part</label>
+              <select className="input" value={selectedPartId || parts?.[0]?.id || ''} onChange={(e) => setSelectedPartId(e.target.value)}>
+                {parts?.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.sku} — {p.name} (Avail: {p.unreservedQuantity}, {formatCurrency(p.sellingPrice)})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex items-end gap-3">
+              <div className="w-32">
+                <label className="label">Quantity</label>
+                <input type="number" min={1} className="input" value={qty} onChange={(e) => setQty(Number(e.target.value))} />
+              </div>
+              <button type="button" className="btn-primary" disabled={issuePartMut.isPending} onClick={() => issuePartMut.mutate()}>
+                Issue Part
+              </button>
+            </div>
           </div>
-          <div>
-            <label className="label">Quantity</label>
-            <input type="number" min={1} className="input" value={qty} onChange={(e) => setQty(Number(e.target.value))} />
+
+          <div className="border-t border-slate-200 pt-3">
+            <p className="mb-2 text-xs font-semibold uppercase text-slate-500">Issued / Reserved Parts on This Job</p>
+            {!usedParts || usedParts.length === 0 ? (
+              <p className="text-xs text-slate-500">No spare parts issued for this job yet.</p>
+            ) : (
+              <div className="space-y-2">
+                {usedParts.map((u) => (
+                  <div key={u.id} className="flex items-center justify-between rounded-lg border border-slate-200 p-2.5 text-xs">
+                    <div>
+                      <span className="font-semibold text-[#0F172A]">{u.partName}</span>{' '}
+                      <span className="font-mono text-slate-500">({u.sku})</span>
+                      <div className="text-slate-500">
+                        Net Qty: <strong>{u.netQuantity}</strong> / {u.quantity} · Snapshot: {formatCurrency(u.unitPriceSnapshot)} · {u.status}
+                      </div>
+                    </div>
+                    {u.netQuantity > 0 && (
+                      <button
+                        type="button"
+                        className="btn-secondary py-1 px-2 text-xs"
+                        disabled={returnPartMut.isPending}
+                        onClick={() => returnPartMut.mutate({ usageId: u.id, quantity: 1 })}
+                      >
+                        Return 1
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
-          <div className="flex justify-end gap-2 pt-2">
-            <button type="button" className="btn-secondary" onClick={() => setPartTarget(null)}>Cancel</button>
-            <button type="button" className="btn-primary" disabled={issuePartMut.isPending} onClick={() => issuePartMut.mutate()}>
-              Issue Part
-            </button>
+
+          <div className="flex justify-end pt-1">
+            <button type="button" className="btn-secondary" onClick={() => setPartTarget(null)}>Done</button>
           </div>
         </div>
       </Modal>

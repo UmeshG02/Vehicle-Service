@@ -106,9 +106,9 @@ export function AdminOverviewPage() {
           {services?.byStatus?.length > 0 ? (
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={services.byStatus}>
+                <BarChart data={services.byStatus.map((s: any) => ({ ...s, label: s.name.replace(/_/g, ' ') }))}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                  <XAxis dataKey="name" tick={{ fontSize: 10 }} />
+                  <XAxis dataKey="label" tick={{ fontSize: 9 }} interval={0} angle={-15} textAnchor="end" height={50} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                   <Tooltip />
                   <Bar dataKey="count" fill="#2563EB" radius={[4, 4, 0, 0]} />
