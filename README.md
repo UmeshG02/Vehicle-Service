@@ -53,28 +53,6 @@ All seeded demo accounts share the configurable development password set by `AUT
 | Mechanic | Vikram Sharma | `mechanic@autocare360.example` | `AutoCare@2026` |
 | Customer | Ananya Iyer | `customer@autocare360.example` | `AutoCare@2026` |
 
-### All Seeded Accounts (18 Total)
-| Role | Name | Email | Extra Info | Password (`dev` default) |
-|------|------|-------|------------|--------------------------|
-| Admin | Arjun Mehta | `admin@autocare360.example` | Bengaluru HQ | `AutoCare@2026` |
-| Service Advisor | Priya Nair | `advisor@autocare360.example` | Indiranagar Bay 1 | `AutoCare@2026` |
-| Service Advisor | Rohan Kulkarni | `advisor2@autocare360.example` | Indiranagar Bay 2 | `AutoCare@2026` |
-| Mechanic | Vikram Sharma | `mechanic@autocare360.example` | `MEC-101` · Engine Repair (8y) | `AutoCare@2026` |
-| Mechanic | Suresh Babu | `suresh.mec@autocare360.example` | `MEC-102` · Brake Systems (6y) | `AutoCare@2026` |
-| Mechanic | Imran Khan | `imran.mec@autocare360.example` | `MEC-103` · Electrical Systems (7y) | `AutoCare@2026` |
-| Mechanic | Deepak Verma | `deepak.mec@autocare360.example` | `MEC-104` · AC Systems (5y) | `AutoCare@2026` |
-| Mechanic | Karthik Reddy | `karthik.mec@autocare360.example` | `MEC-105` · EV Maintenance (4y) | `AutoCare@2026` |
-| Customer | Ananya Iyer | `customer@autocare360.example` | `+91 9810000001` | `AutoCare@2026` |
-| Customer | Rahul Deshmukh | `rahul.d@autocare360.example` | `+91 9810000002` | `AutoCare@2026` |
-| Customer | Meera Krishnan | `meera.k@autocare360.example` | `+91 9810000003` | `AutoCare@2026` |
-| Customer | Siddharth Jain | `siddharth.j@autocare360.example` | `+91 9810000004` | `AutoCare@2026` |
-| Customer | Kavitha Rao | `kavitha.r@autocare360.example` | `+91 9810000005` | `AutoCare@2026` |
-| Customer | Nikhil Gupta | `nikhil.g@autocare360.example` | `+91 9810000006` | `AutoCare@2026` |
-| Customer | Divya Menon | `divya.m@autocare360.example` | `+91 9810000007` | `AutoCare@2026` |
-| Customer | Varun Kapoor | `varun.k@autocare360.example` | `+91 9810000008` | `AutoCare@2026` |
-| Customer | Sneha Patel | `sneha.p@autocare360.example` | `+91 9810000009` | `AutoCare@2026` |
-| Customer | Aditya Joshi | `aditya.j@autocare360.example` | `+91 9810000010` | `AutoCare@2026` |
-
 ### Default Local Infrastructure Credentials (override via `.env` / environment variables)
 | Service / Config | Username / Key | Dev Default |
 |------------------|----------------|-------------|
